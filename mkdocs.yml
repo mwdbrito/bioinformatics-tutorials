@@ -165,6 +165,12 @@ nav:
       - posts/arquivos-rna-seq.md
       - posts/terminal-linux.md
       - posts/fastq-real.md
+      - posts/qualidade-phred.md
+    - Qualidade antes de tudo:
+      - posts/qualidade-sequenciamento.md
+      - posts/fastqc-multiqc.md
+      - posts/qc-trimming.md
+      - posts/phix.md
   - Scripts: scripts/index.md
   - Glossário: glossario.md
   - Tags: tags.md

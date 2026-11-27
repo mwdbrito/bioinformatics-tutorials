@@ -26,3 +26,7 @@
 *[WSL]: Windows Subsystem for Linux — roda um Linux, como o Ubuntu, dentro do Windows
 *[ENA]: European Nucleotide Archive — arquivo público europeu de sequências, que troca dados com o SRA e o DDBJ
 *[Phred]: Escore de qualidade de cada base: Q = −10 × log₁₀(P), em que P é a chance de erro
+*[ASCII]: Tabela que associa números de 0 a 127 a caracteres; no FASTQ, Q + 33 vira um caractere
+*[GC]: Guanina + citosina — a porcentagem de G e C numa sequência
+*[PhiX]: Genoma do bacteriófago φX174, usado como controle nas corridas Illumina
+*[JGI]: Joint Genome Institute — centro de genômica do Departamento de Energia dos EUA

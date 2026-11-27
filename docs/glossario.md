@@ -9,8 +9,14 @@ Os termos técnicos que aparecem nas postagens, em ordem alfabética. Nos textos
 
 ## A–C
 
+Adaptador
+:   Sequência artificial ligada às duas pontas de cada fragmento da biblioteca, que permite que ele se prenda à lâmina e seja lido. Quando o fragmento é mais curto que a leitura, o fim da leitura entra no adaptador, que precisa ser cortado (veja **Trimming**). Nos kits TruSeq da Illumina, começa com `AGATCGGAAGAGC`.
+
 Alinhamento
 :   Etapa em que cada leitura (*read*) é posicionada no genoma ou transcriptoma de referência, encontrando a região de onde ela provavelmente veio. Exemplos de ferramentas: STAR, HISAT2, BWA.
+
+ASCII
+:   Tabela que associa cada número de 0 a 127 a um caractere. No FASTQ, a nota Phred de cada base é somada a 33 e gravada como o caractere ASCII correspondente: Q41 + 33 = 74 = `J`.
 
 Biblioteca (de sequenciamento)
 :   O conjunto de fragmentos de DNA (ou cDNA) preparados para entrar no sequenciador: fragmentados no tamanho certo e ligados a adaptadores que o equipamento reconhece.
@@ -20,6 +26,9 @@ Bulk
 
 cDNA
 :   DNA complementar. É a cópia em DNA de uma molécula de RNA, sintetizada pela transcriptase reversa. Quase todo protocolo de RNA-Seq converte o RNA em cDNA antes de sequenciar.
+
+Cluster
+:   Cada ponto da lâmina Illumina: milhares de cópias de um mesmo fragmento, amplificadas no lugar, que são lidas juntas a cada ciclo.
 
 Cobertura
 :   Quantas leituras, em média, cobrem cada posição do genoma ou de um transcrito. Uma cobertura de 30× significa que cada base foi lida, em média, 30 vezes.
@@ -35,8 +44,14 @@ CRISPR
 DESeq2
 :   Pacote R/Bioconductor de análise de expressão diferencial. Modela as contagens com uma distribuição binomial negativa e normaliza as amostras pela mediana das razões.
 
+Dímero de adaptador
+:   Molécula formada por dois adaptadores ligados sem nenhum fragmento de cDNA no meio. Gera leituras que são só adaptador.
+
 Dogma Central
 :   Princípio formulado por Francis Crick (1958, revisado em 1970) que descreve as transferências possíveis de informação sequencial entre DNA, RNA e proteínas.
+
+Duplicata
+:   Leituras idênticas, que começam no mesmo ponto. Podem ser cópias da PCR (artefato) ou moléculas diferentes de um gene muito expresso (biologia). Em RNA-Seq sem UMIs, não se removem.
 
 ENA
 :   *European Nucleotide Archive*. Arquivo público europeu de sequências, mantido pelo EMBL-EBI. Troca dados com o SRA (EUA) e o DDBJ (Japão), por isso uma corrida com código `SRR` também pode ser baixada do ENA, já em FASTQ comprimido.
@@ -47,11 +62,20 @@ Expressão diferencial
 FASTQ
 :   Formato de texto que guarda as leituras de sequenciamento. Cada leitura ocupa quatro linhas: identificador, sequência, separador e a qualidade (escore Phred) de cada base.
 
+FastQC
+:   Programa que gera um relatório de qualidade de um arquivo FASTQ, com 11 módulos marcados como *PASS*, *WARN* ou *FAIL*.
+
 FISH
 :   *Fluorescence In Situ Hybridization*. Sondas fluorescentes que se ligam a sequências específicas de RNA ou DNA, permitindo vê-las ao microscópio dentro da célula ou do tecido. É a base de métodos espaciais como MERFISH e seqFISH.
 
 GENCODE
 :   Projeto que mantém a anotação de referência de genes e transcritos humanos e de camundongo.
+
+Hexâmeros aleatórios
+:   *Primers* de 6 bases com sequência aleatória, usados para transformar RNA em cDNA em muitos protocolos de RNA-Seq. Como algumas combinações se ligam melhor que outras, as primeiras ~10 bases das leituras ficam com composição desigual.
+
+Índice (*index*)
+:   Código de barras de cada amostra numa corrida compartilhada. Depois da corrida, as leituras são separadas por índice (*demultiplexing*); as que não batem com nenhuma amostra vão para o arquivo *Undetermined*.
 
 Leitura (*read*)
 :   Cada sequência produzida pelo sequenciador a partir de um fragmento da biblioteca. As leituras curtas (Illumina) têm de 50 a 300 bases; as longas (PacBio, Nanopore) podem ter dezenas de milhares.
@@ -70,6 +94,9 @@ miRNA
 mRNA
 :   RNA mensageiro. Leva a informação de um gene codificante até o ribossomo, onde é traduzido em proteína. Em eucariotos, o mRNA maduro tem uma cauda poli-A.
 
+MultiQC
+:   Programa que procura relatórios de várias ferramentas (FastQC, Trim Galore, STAR, Salmon e outras) e junta todas as amostras num único relatório.
+
 NGS
 :   *Next-Generation Sequencing*. Tecnologias de sequenciamento massivamente paralelo, que leem milhões de fragmentos ao mesmo tempo. A Illumina é o exemplo mais comum.
 
@@ -79,8 +106,14 @@ PCA
 PCR
 :   Reação em Cadeia da Polimerase. Amplifica exponencialmente um trecho específico de DNA e é usada no preparo de quase todas as bibliotecas de sequenciamento.
 
+Phasing
+:   Perda de sincronia entre as cópias de um cluster: a cada ciclo, uma fração fica atrasada (*phasing*) ou adiantada (*prephasing*). O sinal se mistura e a qualidade cai no fim da leitura.
+
 Phred (escore de qualidade)
 :   Nota de confiança de cada base lida, Q = −10 × log₁₀(P), em que P é a chance de a base estar errada. Q30 significa 1 erro em 1.000. No FASTQ, cada nota é gravada como um símbolo (codificação Phred+33).
+
+PhiX
+:   Genoma do bacteriófago φX174 (5.386 bases), usado como controle nas corridas Illumina: serve de gabarito para medir a taxa de erro e equilibra as bases em bibliotecas pouco diversas.
 
 Poli-A (seleção por)
 :   Estratégia de preparo de biblioteca que captura apenas RNAs com cauda poli-A, principalmente mRNAs maduros.
@@ -116,6 +149,12 @@ Transcriptoma
 
 Transcriptômica espacial
 :   Métodos que medem a expressão gênica preservando a posição de cada medida no tecido, por imagem (como MERFISH) ou por sequenciamento em grade (como o Visium).
+
+Trim Galore
+:   Programa que corta adaptadores e pontas de baixa qualidade das leituras, usando o Cutadapt, e descarta as que ficam curtas demais.
+
+Trimming
+:   Limpeza das leituras antes da análise: corte de adaptadores e de bases de baixa qualidade, e descarte de leituras curtas demais.
 
 UMI
 :   *Unique Molecular Identifier*. Código de barras aleatório adicionado a cada molécula antes da amplificação. Permite contar as moléculas originais e descartar as cópias geradas por PCR.

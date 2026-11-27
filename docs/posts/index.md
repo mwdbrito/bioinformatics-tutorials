@@ -88,6 +88,49 @@ Os arquivos que aparecem em toda análise: o que cada formato guarda, como ler c
 [Ler :octicons-arrow-right-24:](fastq-real.md){ .mw-card-link }
 </div>
 
+<div class="mw-card" markdown>
+<div class="mw-card-kicker">Parte 4 de 4</div>
+<div class="mw-card-title">Por que a qualidade vira letra? O Phred+33 explicado</div>
+<div class="mw-card-body">A escala Phred, o deslocamento +33, o antigo Phred+64 e a armadilha do @, com um decodificador de qualidade.</div>
+[Ler :octicons-arrow-right-24:](qualidade-phred.md){ .mw-card-link }
+</div>
+
+</div>
+
+## :material-check-decagram-outline: Série 4 — Qualidade antes de tudo
+
+Antes de alinhar qualquer leitura, é preciso saber se o dado presta: o que pode dar errado no sequenciamento, como o FastQC mostra isso e como limpar as leituras.
+
+<div class="mw-card-grid" markdown>
+
+<div class="mw-card" markdown>
+<div class="mw-card-kicker">Parte 1 de 4</div>
+<div class="mw-card-title">O que estraga uma leitura: qualidade, adaptadores, duplicatas e viés de GC</div>
+<div class="mw-card-body">Os problemas mais comuns de um dado de sequenciamento, de onde eles vêm e quais são normais em RNA-Seq.</div>
+[Ler :octicons-arrow-right-24:](qualidade-sequenciamento.md){ .mw-card-link }
+</div>
+
+<div class="mw-card" markdown>
+<div class="mw-card-kicker">Parte 2 de 4</div>
+<div class="mw-card-title">FastQC e MultiQC: como ler cada gráfico</div>
+<div class="mw-card-body">Os módulos do relatório, um por um, num FASTQ real, e quais alertas são esperados em RNA-Seq.</div>
+[Ler :octicons-arrow-right-24:](fastqc-multiqc.md){ .mw-card-link }
+</div>
+
+<div class="mw-card" markdown>
+<div class="mw-card-kicker">Parte 3 de 4</div>
+<div class="mw-card-title">QC e trimming em 3 comandos: FastQC, Trim Galore e MultiQC</div>
+<div class="mw-card-body">Uma amostra pareada inteira, do relatório bruto às leituras limpas, com os números de antes e depois.</div>
+[Ler :octicons-arrow-right-24:](qc-trimming.md){ .mw-card-link }
+</div>
+
+<div class="mw-card" markdown>
+<div class="mw-card-kicker">Parte 4 de 4</div>
+<div class="mw-card-title">Por que tem um vírus na sua corrida? O PhiX da Illumina</div>
+<div class="mw-card-body">O genoma de controle que entra em quase toda corrida, por que ele está lá e quanto dele sobra num FASTQ real.</div>
+[Ler :octicons-arrow-right-24:](phix.md){ .mw-card-link }
+</div>
+
 </div>
 
 ---

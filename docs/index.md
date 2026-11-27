@@ -32,7 +32,7 @@ hide:
 <span class="p">tutoriais/</span>  <span class="c"># em preparação</span>
 
 <span class="p">$</span> <span class="k">grep</span> -c "Postagem" posts/*.md
-<span class="c">8 textos · 3 séries · com referências</span>
+<span class="c">13 textos · 4 séries · com referências</span>
 
 <span class="mw-dna"><span>ATGGCGTACGTTAGCCTAGGATCCGAATTCGCTAGCAAGCTTGCGGCCGCTCTAGAACTAGTGGATCCATGGCGTACGTTAGCCTAGGATCCGAATTCGCTAGCAAGCTTGCGGCCGCTCTAGAACTAGTGGATCC</span></span></pre>
 </div>
@@ -82,6 +82,22 @@ Os formatos de arquivo que aparecem em toda análise.
 <li markdown>[Os arquivos do RNA-Seq](posts/arquivos-rna-seq.md)<span>FASTQ, FASTA, GTF, BAM e a matriz de contagens.</span></li>
 <li markdown>[Terminal Linux para biólogos](posts/terminal-linux.md)<span>Abrir, contar e buscar nos seus dados, sem travar o computador.</span></li>
 <li markdown>[Abrindo um FASTQ real](posts/fastq-real.md)<span>Baixar uma amostra pública, contar as leituras e ler a qualidade.</span></li>
+<li markdown>[Por que a qualidade vira letra?](posts/qualidade-phred.md)<span>A escala Phred e o +33 da 4ª linha do FASTQ.</span></li>
+</ol>
+</div>
+
+<div class="mw-series" markdown>
+<span class="mw-eyebrow">Série 4</span>
+
+### :material-check-decagram-outline: Qualidade antes de tudo
+
+Saber se o dado presta antes de analisar.
+
+<ol class="mw-steps" markdown>
+<li markdown>[O que estraga uma leitura](posts/qualidade-sequenciamento.md)<span>Qualidade, adaptadores, duplicatas e viés de GC.</span></li>
+<li markdown>[FastQC e MultiQC](posts/fastqc-multiqc.md)<span>Como ler cada gráfico do relatório.</span></li>
+<li markdown>[QC e trimming em 3 comandos](posts/qc-trimming.md)<span>Do relatório bruto às leituras limpas.</span></li>
+<li markdown>[Por que tem um vírus na sua corrida?](posts/phix.md)<span>O PhiX, o genoma de controle da Illumina.</span></li>
 </ol>
 </div>
 

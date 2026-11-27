@@ -497,7 +497,7 @@ Algumas coisas para observar:
 | tamanho das leituras | <code>awk 'NR % 4 == 2 {print length($0)}' &#124; sort &#124; uniq -c</code> |
 | contar cada símbolo | <code>fold -w1 &#124; sort &#124; uniq -c</code> |
 
-No próximo post, o **MW Curiosidade** fecha o ciclo com uma pergunta que já apareceu aqui várias vezes: por que a qualidade é escrita com `J`, `?` e `#`, e não com números?
+No próximo post, o **MW Curiosidade** fecha o ciclo com uma pergunta que já apareceu aqui várias vezes: [por que a qualidade é escrita com `J`, `?` e `#`](qualidade-phred.md), e não com números?
 
 ---
 
