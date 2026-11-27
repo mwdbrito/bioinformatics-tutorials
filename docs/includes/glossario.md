@@ -24,3 +24,5 @@
 *[DESeq2]: Pacote R/Bioconductor de expressão diferencial a partir de contagens
 *[STAR]: Spliced Transcripts Alignment to a Reference — alinhador de RNA-Seq ciente de splicing
 *[WSL]: Windows Subsystem for Linux — roda um Linux, como o Ubuntu, dentro do Windows
+*[ENA]: European Nucleotide Archive — arquivo público europeu de sequências, que troca dados com o SRA e o DDBJ
+*[Phred]: Escore de qualidade de cada base: Q = −10 × log₁₀(P), em que P é a chance de erro

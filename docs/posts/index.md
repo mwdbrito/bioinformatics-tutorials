@@ -81,6 +81,13 @@ Os arquivos que aparecem em toda análise: o que cada formato guarda, como ler c
 [Ler :octicons-arrow-right-24:](terminal-linux.md){ .mw-card-link }
 </div>
 
+<div class="mw-card" markdown>
+<div class="mw-card-kicker">Parte 3 de 4</div>
+<div class="mw-card-title">Abrindo um FASTQ real: contar leituras e ler a qualidade</div>
+<div class="mw-card-body">Uma amostra pública de RNA-Seq, do download no ENA à qualidade base a base, com um analisador para colar as suas leituras.</div>
+[Ler :octicons-arrow-right-24:](fastq-real.md){ .mw-card-link }
+</div>
+
 </div>
 
 ---

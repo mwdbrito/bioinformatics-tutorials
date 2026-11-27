@@ -38,6 +38,9 @@ DESeq2
 Dogma Central
 :   Princípio formulado por Francis Crick (1958, revisado em 1970) que descreve as transferências possíveis de informação sequencial entre DNA, RNA e proteínas.
 
+ENA
+:   *European Nucleotide Archive*. Arquivo público europeu de sequências, mantido pelo EMBL-EBI. Troca dados com o SRA (EUA) e o DDBJ (Japão), por isso uma corrida com código `SRR` também pode ser baixada do ENA, já em FASTQ comprimido.
+
 Expressão diferencial
 :   Análise estatística que identifica genes cuja expressão muda de forma significativa entre condições (por exemplo, tumor vs. tecido normal).
 
@@ -75,6 +78,9 @@ PCA
 
 PCR
 :   Reação em Cadeia da Polimerase. Amplifica exponencialmente um trecho específico de DNA e é usada no preparo de quase todas as bibliotecas de sequenciamento.
+
+Phred (escore de qualidade)
+:   Nota de confiança de cada base lida, Q = −10 × log₁₀(P), em que P é a chance de a base estar errada. Q30 significa 1 erro em 1.000. No FASTQ, cada nota é gravada como um símbolo (codificação Phred+33).
 
 Poli-A (seleção por)
 :   Estratégia de preparo de biblioteca que captura apenas RNAs com cauda poli-A, principalmente mRNAs maduros.

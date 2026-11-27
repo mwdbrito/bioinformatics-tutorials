@@ -411,7 +411,7 @@ Algumas coisas para observar enquanto treina:
     - **Introduction to the Command Line for Genomics**, da Data Carpentry: os mesmos comandos aplicados a dados de sequenciamento. <https://datacarpentry.org/shell-genomics/>
     - **Dez regras simples para começar na bioinformática de linha de comando**[^2]: um artigo curto com conselhos práticos de quem já passou por isso.
 
-No próximo post da série, o **MW na Prática**, vamos aplicar esses comandos a um FASTQ real, baixado de um banco público: contar as leituras, medir o tamanho delas e ler a qualidade base a base.
+No próximo post da série, o **MW na Prática** ([Abrindo um FASTQ real](fastq-real.md)), vamos aplicar esses comandos a um FASTQ real, baixado de um banco público: contar as leituras, medir o tamanho delas e ler a qualidade base a base.
 
 ---
 

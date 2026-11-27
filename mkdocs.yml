@@ -164,6 +164,7 @@ nav:
     - O que sai do sequenciador:
       - posts/arquivos-rna-seq.md
       - posts/terminal-linux.md
+      - posts/fastq-real.md
   - Scripts: scripts/index.md
   - Glossário: glossario.md
   - Tags: tags.md
