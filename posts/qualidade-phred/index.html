@@ -1,0 +1,2109 @@
+
+<!doctype html>
+<html lang="pt" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Por que a 4ª linha do FASTQ usa símbolos como J, ? e # em vez de números: a escala Phred, o deslocamento +33, a história do Phred+64 e a armadilha do @, com dados reais.">
+      
+      
+        <meta name="author" content="Márcio Wilson">
+      
+      
+        <link rel="canonical" href="https://mwdbrito.github.io/bioinformatics-tutorials/posts/qualidade-phred/">
+      
+      
+        <link rel="prev" href="../fastq-real/">
+      
+      
+        <link rel="next" href="../qualidade-sequenciamento/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/logo.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Por que a qualidade vira letra? - MwInSilico</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#por-que-a-qualidade-vira-letra-o-phred33-explicado" class="md-skip">
+          Pular para conteúdo
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Cabeçalho">
+    <a href="../.." title="MwInSilico" class="md-header__button md-logo" aria-label="MwInSilico" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            MwInSilico
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Por que a qualidade vira letra?
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Mudar para modo claro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Mudar para modo claro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="teal" data-md-color-accent="cyan"  aria-label="Mudar para modo escuro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Mudar para modo escuro" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="teal" data-md-color-accent="cyan"  aria-label="Seguir o sistema"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Seguir o sistema" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Buscar" placeholder="Buscar" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Pesquisar">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Compartilhar" aria-label="Compartilhar" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Limpar" aria-label="Limpar" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Inicializando busca
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mwdbrito/bioinformatics-tutorials" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mwdbrito/bioinformatics-tutorials
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Abas" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Início
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Postagens
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../scripts/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Scripts
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../glossario/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Glossário
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../tags/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Tags
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../sobre/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Sobre
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navegação" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="MwInSilico" class="md-nav__button md-logo" aria-label="MwInSilico" data-md-component="logo">
+      
+  <img src="../../assets/logo.png" alt="logo">
+
+    </a>
+    MwInSilico
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mwdbrito/bioinformatics-tutorials" title="Ir para repositório" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mwdbrito/bioinformatics-tutorials
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Início
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Postagens
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Postagens
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fundamentos
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Fundamentos
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../dogma-central/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O Dogma Central evoluiu
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sequenciamento-de-dna/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sequenciamento de DNA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Como medimos o transcriptoma
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Como medimos o transcriptoma
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rna-seq-bulk/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RNA-Seq bulk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rna-seq-celula-unica/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RNA-Seq de célula única
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../transcriptomica-espacial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transcriptômica espacial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O que sai do sequenciador
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    O que sai do sequenciador
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../arquivos-rna-seq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Os arquivos do RNA-Seq
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../terminal-linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Terminal Linux para biólogos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fastq-real/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Abrindo um FASTQ real
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Por que a qualidade vira letra?
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Por que a qualidade vira letra?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#o-problema-uma-nota-para-cada-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O problema: uma nota para cada base
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-nota-escala-phred" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A nota: escala Phred
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#o-truque-somar-33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O truque: somar 33
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="O truque: somar 33">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-que-logo-33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que logo 33?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nem-sempre-foi-33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nem sempre foi +33
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-armadilha-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A armadilha do @
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decodificador-de-qualidade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decodificador de qualidade
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cola-para-salvar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cola para salvar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#referencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Referências
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Qualidade antes de tudo
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Qualidade antes de tudo
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qualidade-sequenciamento/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    O que estraga uma leitura?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../fastqc-multiqc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FastQC e MultiQC: como ler cada gráfico
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../qc-trimming/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    QC e trimming em 3 comandos
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../phix/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Por que tem um vírus na sua corrida?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../scripts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../glossario/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossário
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sobre/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Sobre
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Índice">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Índice
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#o-problema-uma-nota-para-cada-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O problema: uma nota para cada base
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-nota-escala-phred" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A nota: escala Phred
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#o-truque-somar-33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        O truque: somar 33
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="O truque: somar 33">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#por-que-logo-33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Por que logo 33?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#nem-sempre-foi-33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Nem sempre foi +33
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-armadilha-do" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A armadilha do @
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decodificador-de-qualidade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decodificador de qualidade
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#cola-para-salvar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cola para salvar
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#referencias" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Referências
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+  
+    
+    
+    
+      
+      
+    
+      
+      
+    
+    
+    <div class="mw-post-meta">
+      <a class="mw-pill" href="../">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m19 1-5 5v11l5-4.5zm2 4v13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V6c-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1M10 18.41C8.75 18.09 7.5 18 6.5 18c-1.06 0-2.32.19-3.5.5V7.13c.91-.4 2.14-.63 3.5-.63s2.59.23 3.5.63z"/></svg>
+        O que sai do sequenciador · parte 4 de 4
+      </a>
+      <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 20a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-18a10 10 0 0 1 10 10 10 10 0 0 1-10 10C6.47 22 2 17.5 2 12A10 10 0 0 1 12 2m.5 5v5.25l4.5 2.67-.75 1.23L11 13V7z"/></svg></span>
+      <span>7 min de leitura</span>
+    </div>
+  
+
+  
+                  
+
+  <nav class="md-tags" >
+    
+      
+      
+      
+      
+        <a href="../../tags/#tag:fastq" class="md-tag">FASTQ</a>
+      
+    
+      
+      
+      
+      
+        <a href="../../tags/#tag:mw-curiosidade" class="md-tag">MW Curiosidade</a>
+      
+    
+      
+      
+      
+      
+        <a href="../../tags/#tag:postagem" class="md-tag">Postagem</a>
+      
+    
+      
+      
+      
+      
+        <a href="../../tags/#tag:qualidade" class="md-tag">Qualidade</a>
+      
+    
+  </nav>
+
+
+  
+    <a href="https://github.com/mwdbrito/bioinformatics-tutorials/edit/main/docs/posts/qualidade-phred.md" title="Editar esta página" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.06 9 .94.94L5.92 19H5v-.92zm3.6-6c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29m-3.6 3.19L3 17.25V21h3.75L17.81 9.94z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="por-que-a-qualidade-vira-letra-o-phred33-explicado">🔤 Por que a qualidade vira letra? O <abbr title="Escore de qualidade de cada base: Q = −10 × log₁₀(P), em que P é a chance de erro">Phred</abbr>+33 explicado<a class="headerlink" href="#por-que-a-qualidade-vira-letra-o-phred33-explicado" title="Link para esta seção">&para;</a></h1>
+<blockquote>
+<p><strong>A 4ª linha do <abbr title="Formato de texto com as leituras de sequenciamento e a qualidade de cada base">FASTQ</abbr> parece um código secreto: <code>HJJJJJJ####00?</code>. Na verdade, cada símbolo é um número, a nota de qualidade de uma base, escrito de um jeito que ocupa um único caractere.</strong></p>
+</blockquote>
+<div class="admonition tip">
+<p class="admonition-title">Para quem tem pressa</p>
+<p>Cada base recebe uma nota <strong>Q</strong> na escala <abbr title="Escore de qualidade de cada base: Q = −10 × log₁₀(P), em que P é a chance de erro">Phred</abbr>: <strong>Q = −10 × log₁₀(P)</strong>, onde P é a chance de a base estar errada. <strong>Q30</strong> quer dizer 1 erro em 1.000. Para caber <strong>um caractere por base</strong>, a nota ganha <strong>+33</strong> e vira o código <abbr title="Tabela que associa números de 0 a 127 a caracteres; no FASTQ, Q + 33 vira um caractere">ASCII</abbr> de um símbolo: Q41 + 33 = 74 = <code>J</code>. O 33 foi escolhido porque é o <strong>primeiro caractere visível</strong> da tabela <abbr title="Tabela que associa números de 0 a 127 a caracteres; no FASTQ, Q + 33 vira um caractere">ASCII</abbr>. Arquivos antigos da Illumina (versões 1.3 a 1.7) usavam <strong>+64</strong>. E como <code>@</code> também é uma nota válida (Q31), contar leituras com <code>grep '^@'</code> pode dar errado: no nosso arquivo deu <strong>1.000.788</strong> para 1 milhão de leituras.</p>
+</div>
+<p>Este é o <strong>MW Curiosidade</strong>, o post leve que fecha cada ciclo. No <a href="../fastq-real/">post anterior</a> abrimos um <abbr title="Formato de texto com as leituras de sequenciamento e a qualidade de cada base">FASTQ</abbr> real e vimos que a 4ª linha é cheia de <code>J</code>, <code>?</code> e <code>#</code>. Aqui vamos entender <strong>por que</strong> ela é escrita assim.</p>
+<figure>
+<p><img alt="Capa do carrossel MW Curiosidade #001, em roxo e âmbar, com a pergunta &quot;Por que a qualidade vira letra?&quot; e a linha de qualidade de uma leitura real" src="../../assets/qualidade_phred/slide-capa.jpg" width="380" /></p>
+<figcaption>A capa do carrossel no Instagram.</figcaption>
+</figure>
+<hr />
+<h2 id="o-problema-uma-nota-para-cada-base">O problema: uma nota para cada base<a class="headerlink" href="#o-problema-uma-nota-para-cada-base" title="Link para esta seção">&para;</a></h2>
+<p>O sequenciador não tem certeza absoluta de cada base que lê. Para cada posição, ele estima a chance de ter errado, e essa informação precisa viajar junto com a sequência. O <abbr title="Formato de texto com as leituras de sequenciamento e a qualidade de cada base">FASTQ</abbr> guarda isso na 4ª linha: <strong>um valor de qualidade para cada base da linha 2, na mesma posição</strong>.</p>
+<p>Veja as 8 primeiras bases da primeira leitura do arquivo <code>SRR1039508_1.fastq.gz</code>:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sequência</td>
+<td><code>CATTGCTG</code></td>
+</tr>
+<tr>
+<td>notas, como números</td>
+<td><code>39 41 41 41 41 41 41 40</code> (23 caracteres)</td>
+</tr>
+<tr>
+<td>notas, como símbolos</td>
+<td><code>HJJJJJJI</code> (8 caracteres)</td>
+</tr>
+</tbody>
+</table>
+<p>Escritas como números, as notas precisam de espaços e ocupam quase o triplo de caracteres. Pior: as linhas 2 e 4 deixam de ter o mesmo tamanho, e fica difícil achar qual nota é de qual base. Com <strong>um caractere por nota</strong>, as duas linhas ficam alinhadas e o arquivo fica menor. Num arquivo com milhões de leituras, isso faz diferença.</p>
+<hr />
+<h2 id="a-nota-escala-phred">A nota: escala <abbr title="Escore de qualidade de cada base: Q = −10 × log₁₀(P), em que P é a chance de erro">Phred</abbr><a class="headerlink" href="#a-nota-escala-phred" title="Link para esta seção">&para;</a></h2>
+<p>A nota vem da <strong>escala <abbr title="Escore de qualidade de cada base: Q = −10 × log₁₀(P), em que P é a chance de erro">Phred</abbr></strong>, que recebeu o nome do programa <em>phred</em>, criado por Brent Ewing e Phil Green para ler os traços do sequenciamento Sanger e estimar a probabilidade de erro de cada base<sup id="fnref:1"><a class="footnote-ref" href="#fn:1">1</a></sup>:</p>
+<p>$$
+Q = -10 \times \log_{10}(P)
+$$</p>
+<p>onde <strong>P</strong> é a probabilidade de a base estar errada. Por causa do logaritmo, <strong>cada 10 pontos a mais significam 10 vezes menos erro</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Nota</th>
+<th>Chance de erro</th>
+<th>Acerto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q10</td>
+<td>1 em 10</td>
+<td>90%</td>
+</tr>
+<tr>
+<td>Q20</td>
+<td>1 em 100</td>
+<td>99%</td>
+</tr>
+<tr>
+<td>Q30</td>
+<td>1 em 1.000</td>
+<td>99,9%</td>
+</tr>
+<tr>
+<td>Q40</td>
+<td>1 em 10.000</td>
+<td>99,99%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Q30</strong> é o corte mais usado para dizer que uma base é boa. No post anterior, 97,3% das bases das primeiras 100 mil leituras tinham Q30 ou mais.</p>
+<hr />
+<h2 id="o-truque-somar-33">O truque: somar 33<a class="headerlink" href="#o-truque-somar-33" title="Link para esta seção">&para;</a></h2>
+<p>Para virar um único caractere, a nota ganha <strong>+33</strong>, e o resultado é tratado como um <strong>código <abbr title="Tabela que associa números de 0 a 127 a caracteres; no FASTQ, Q + 33 vira um caractere">ASCII</abbr></strong>, a tabela que associa cada número de 0 a 127 a um caractere:</p>
+<table>
+<thead>
+<tr>
+<th>Nota</th>
+<th>+ 33</th>
+<th>Código <abbr title="Tabela que associa números de 0 a 127 a caracteres; no FASTQ, Q + 33 vira um caractere">ASCII</abbr></th>
+<th>Símbolo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q41</td>
+<td>41 + 33</td>
+<td>74</td>
+<td><code>J</code></td>
+</tr>
+<tr>
+<td>Q30</td>
+<td>30 + 33</td>
+<td>63</td>
+<td><code>?</code></td>
+</tr>
+<tr>
+<td>Q20</td>
+<td>20 + 33</td>
+<td>53</td>
+<td><code>5</code></td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>2 + 33</td>
+<td>35</td>
+<td><code>#</code></td>
+</tr>
+</tbody>
+</table>
+<p>Para ler de volta, faz-se a conta inversa: <strong>Q = código <abbr title="Tabela que associa números de 0 a 127 a caracteres; no FASTQ, Q + 33 vira um caractere">ASCII</abbr> − 33</strong>. Esse formato se chama <strong><abbr title="Escore de qualidade de cada base: Q = −10 × log₁₀(P), em que P é a chance de erro">Phred</abbr>+33</strong> (ou "Sanger"), e é o padrão de hoje<sup id="fnref:2"><a class="footnote-ref" href="#fn:2">2</a></sup>.</p>
+<p>No terminal, <code>printf</code> mostra o código de um símbolo:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">printf</span><span class="w"> </span><span class="s1">'%d\n'</span><span class="w"> </span><span class="s2">"'J"</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># 74   →   74 − 33 = Q41</span>
+</span></code></pre></div>
+<h3 id="por-que-logo-33">Por que logo 33?<a class="headerlink" href="#por-que-logo-33" title="Link para esta seção">&para;</a></h3>
+<p>Porque os códigos <abbr title="Tabela que associa números de 0 a 127 a caracteres; no FASTQ, Q + 33 vira um caractere">ASCII</abbr> de <strong>0 a 31 são caracteres de controle</strong>: quebra de linha, tabulação, retorno de carro e outros comandos que não aparecem na tela. O <strong>32 é o espaço</strong>. Uma nota que caísse num deles poderia quebrar a linha no meio ou sumir na tela. O <strong>33</strong> (<code>!</code>) é o <strong>primeiro caractere visível</strong>, então ele vale Q0, e a escala segue até o <code>~</code> (código 126), que vale Q93.</p>
+<figure>
+<p><img alt="Slide do carrossel com a tabela ASCII dividida em comandos (0 a 31), espaço (32), símbolos visíveis (33 a 126) e DEL (127)" src="../../assets/qualidade_phred/slide-por-que-33.jpg" width="380" /></p>
+<figcaption>Só a faixa de 33 a 126 é usada para as notas.</figcaption>
+</figure>
+<p>No nosso arquivo, nenhuma nota passa de <strong>Q41</strong>: contamos os símbolos de qualidade no primeiro milhão de leituras e o maior foi <code>J</code>, que sozinho representa 47% das bases.</p>
+<hr />
+<h2 id="nem-sempre-foi-33">Nem sempre foi +33<a class="headerlink" href="#nem-sempre-foi-33" title="Link para esta seção">&para;</a></h2>
+<p>A história tem um desvio que ainda confunde quem trabalha com dados antigos<sup id="fnref2:2"><a class="footnote-ref" href="#fn:2">2</a></sup>:</p>
+<table>
+<thead>
+<tr>
+<th>Formato</th>
+<th>Deslocamento</th>
+<th>Nota 0 vira</th>
+<th>Faixa típica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sanger / <abbr title="Escore de qualidade de cada base: Q = −10 × log₁₀(P), em que P é a chance de erro">Phred</abbr>+33</td>
+<td>+33</td>
+<td><code>!</code></td>
+<td><code>!</code> a <code>J</code></td>
+</tr>
+<tr>
+<td>Illumina 1.3 a 1.7</td>
+<td>+64</td>
+<td><code>@</code></td>
+<td><code>@</code> a <code>h</code></td>
+</tr>
+<tr>
+<td>Illumina 1.8 em diante</td>
+<td>+33</td>
+<td><code>!</code></td>
+<td><code>!</code> a <code>J</code></td>
+</tr>
+</tbody>
+</table>
+<p>Entre as versões 1.3 e 1.7 do <em>pipeline</em> da Illumina, as notas eram escritas com <strong>+64</strong>. Por isso a qualidade desses arquivos é cheia de letras <strong>minúsculas</strong>, como <code>h</code> (Q40) e <code>g</code> (Q39). A partir da versão 1.8, a Illumina voltou ao +33.</p>
+<div class="admonition warning">
+<p class="admonition-title">Arquivo antigo?</p>
+<p>Se a 4ª linha tem letras minúsculas e nenhum símbolo abaixo de <code>;</code> (código 59), é provável que esteja em <strong><abbr title="Escore de qualidade de cada base: Q = −10 × log₁₀(P), em que P é a chance de erro">Phred</abbr>+64</strong>. Um arquivo +33 de boa qualidade, como o nosso, tem muitos símbolos entre <code>#</code> e <code>?</code>. O relatório do <strong>FastQC</strong> informa a codificação na linha <em>Encoding</em>. Programas que esperam +33 vão errar todas as notas de um arquivo +64, então vale conferir antes de analisar.</p>
+</div>
+<hr />
+<h2 id="a-armadilha-do">A armadilha do @<a class="headerlink" href="#a-armadilha-do" title="Link para esta seção">&para;</a></h2>
+<p>O <code>@</code> abre o cabeçalho de cada leitura. Mas ele também é um símbolo de qualidade válido: código 64, ou seja, <strong>Q31</strong>. O <code>+</code>, que separa a sequência da qualidade, também vale nota (código 43, Q10). Por isso um programa não pode procurar só o <code>@</code> para achar onde cada leitura começa<sup id="fnref3:2"><a class="footnote-ref" href="#fn:2">2</a></sup>.</p>
+<p>Testamos isso no primeiro milhão de leituras do arquivo real:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>$<span class="w"> </span>grep<span class="w"> </span>-c<span class="w"> </span><span class="s1">'^@'</span><span class="w"> </span>sub1M.fq
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="m">1000788</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>$<span class="w"> </span>awk<span class="w"> </span><span class="s1">'NR % 4 == 0 &amp;&amp; /^@/'</span><span class="w"> </span>sub1M.fq<span class="w"> </span><span class="p">|</span><span class="w"> </span>wc<span class="w"> </span>-l
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="m">788</span>
+</span></code></pre></div>
+<p>O <code>grep</code> contou <strong>1.000.788</strong> "leituras" num arquivo que tem exatamente 1.000.000. As 788 a mais são <strong>linhas de qualidade que começam com <code>@</code></strong>, ou seja, leituras cuja primeira base teve nota Q31. A contagem certa é a do post anterior: <strong>número de linhas ÷ 4</strong>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nb">echo</span><span class="w"> </span><span class="k">$((</span><span class="w"> </span><span class="k">$(</span>wc<span class="w"> </span>-l<span class="w"> </span>&lt;<span class="w"> </span>sub1M.fq<span class="k">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="m">4</span><span class="w"> </span><span class="k">))</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># 1000000</span>
+</span></code></pre></div>
+<hr />
+<h2 id="decodificador-de-qualidade">Decodificador de qualidade<a class="headerlink" href="#decodificador-de-qualidade" title="Link para esta seção">&para;</a></h2>
+<p>Cole uma linha de qualidade (a 4ª linha de uma leitura) e veja a nota de cada símbolo. O decodificador também tenta adivinhar a codificação pelo menor símbolo encontrado.</p>
+<div class="mw-widget" id="phq">
+<style>
+#phq { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 10px; padding: 18px; margin: 1.5rem 0; }
+#phq input { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--md-default-fg-color--lightest); background: var(--md-code-bg-color); color: var(--md-code-fg-color); font: .8rem var(--md-code-font-family); font-variant-ligatures: none; }
+#phq .phq-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+#phq button { font: 600 .75rem var(--md-text-font-family); padding: 6px 14px; border-radius: 6px; border: 1px solid var(--md-primary-fg-color); background: transparent; color: var(--md-primary-fg-color); cursor: pointer; }
+#phq .phq-enc { font-size: .8rem; margin: 8px 0; min-height: 1.2em; }
+#phq .phq-cells { display: flex; flex-wrap: wrap; gap: 4px; }
+#phq .phq-c { width: 34px; text-align: center; border-radius: 6px; padding: 3px 0; font-family: var(--md-code-font-family); color: #fff; }
+#phq .phq-c b { display: block; font-size: .85rem; }
+#phq .phq-c small { display: block; font-size: .6rem; opacity: .95; }
+#phq .phq-leg { display: flex; gap: 14px; flex-wrap: wrap; font-size: .72rem; color: var(--md-default-fg-color--light); margin-top: 10px; }
+#phq .phq-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+</style>
+<input id="phq-in" spellcheck="false" aria-label="Linha de qualidade" value="HJJJJJJJJJJJJJJ########00?GHIJJJJJJJIJJJJJJJJJJJJJJJJJHHHFFFFFD">
+<div class="phq-btns">
+  <button type="button" data-ex="HJJJJJJJJJJJJJJ########00?GHIJJJJJJJIJJJJJJJJJJJJJJJJJHHHFFFFFD">Exemplo real (+33)</button>
+  <button type="button" data-ex="hhhhhgggfffeeeddcccBBBBB">Exemplo antigo (+64)</button>
+  <button type="button" data-ex="5D&amp;F">Desafio do carrossel</button>
+</div>
+<div class="phq-enc" id="phq-enc" aria-live="polite"></div>
+<div class="phq-cells" id="phq-cells"></div>
+<div class="phq-leg"><span><i style="background:#2e9d5b"></i>Q30 ou mais</span><span><i style="background:#d9a514"></i>Q20 a Q29</span><span><i style="background:#d0463b"></i>abaixo de Q20</span></div>
+<script>
+(function(){
+  var inp = document.getElementById("phq-in"), enc = document.getElementById("phq-enc"), out = document.getElementById("phq-cells");
+  function cor(q){ return q >= 30 ? "#2e9d5b" : q >= 20 ? "#d9a514" : "#d0463b"; }
+  function esc(c){ return c.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function run(){
+    var s = inp.value.trim(); out.innerHTML = "";
+    if (!s) { enc.textContent = ""; return; }
+    var codes = [], bad = false;
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); if (c < 33 || c > 126) bad = true; codes.push(c); }
+    if (bad) { enc.textContent = "Há caracteres fora da faixa 33 a 126: isso não parece uma linha de qualidade."; return; }
+    var min = Math.min.apply(null, codes), max = Math.max.apply(null, codes), off = 33, msg;
+    if (min < 59) msg = "Codificação: Phred+33 (há símbolos abaixo de ';', impossíveis em +64).";
+    else if (min >= 64 && max > 74) { off = 64; msg = "Codificação provável: Phred+64 (tudo a partir de '@' e letras acima de 'J'). Notas calculadas com −64."; }
+    else msg = "Codificação ambígua: todos os símbolos servem para +33 e +64. Notas calculadas como Phred+33, o padrão atual.";
+    var soma = 0;
+    out.innerHTML = codes.map(function(c, k){
+      var q = c - off; soma += q;
+      return '<span class="phq-c" style="background:' + cor(q) + '" title="posição ' + (k + 1) + ': código ' + c + ' − ' + off + ' = Q' + q + '"><b>' + esc(s[k]) + '</b><small>' + q + '</small></span>';
+    }).join("");
+    enc.textContent = msg + " Nota média: Q" + (soma / codes.length).toFixed(1).replace(".", ",") + ".";
+  }
+  inp.addEventListener("input", run);
+  document.querySelectorAll("#phq [data-ex]").forEach(function(b){ b.addEventListener("click", function(){ inp.value = b.getAttribute("data-ex"); run(); }); });
+  run();
+})();
+</script>
+</div>
+
+<details class="question">
+<summary>Resposta do desafio do carrossel</summary>
+<p><code>5</code> = 53 − 33 = <strong>Q20</strong> · <code>D</code> = 68 − 33 = <strong>Q35</strong> · <code>&amp;</code> = 38 − 33 = <strong>Q5</strong> · <code>F</code> = 70 − 33 = <strong>Q37</strong>.</p>
+</details>
+<hr />
+<h2 id="cola-para-salvar">Cola para salvar<a class="headerlink" href="#cola-para-salvar" title="Link para esta seção">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Símbolo</th>
+<th>Código</th>
+<th>Nota</th>
+<th>Chance de erro</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>!</code></td>
+<td>33</td>
+<td>Q0</td>
+<td>1 em 1</td>
+</tr>
+<tr>
+<td><code>+</code></td>
+<td>43</td>
+<td>Q10</td>
+<td>1 em 10</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>53</td>
+<td>Q20</td>
+<td>1 em 100</td>
+</tr>
+<tr>
+<td><code>?</code></td>
+<td>63</td>
+<td>Q30</td>
+<td>1 em 1.000</td>
+</tr>
+<tr>
+<td><code>I</code></td>
+<td>73</td>
+<td>Q40</td>
+<td>1 em 10.000</td>
+</tr>
+<tr>
+<td><code>J</code></td>
+<td>74</td>
+<td>Q41</td>
+<td>1 em 12.589</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Regra única:</strong> Q = código <abbr title="Tabela que associa números de 0 a 127 a caracteres; no FASTQ, Q + 33 vira um caractere">ASCII</abbr> − 33.</p>
+<p>Isso fecha o ciclo "O que sai do sequenciador". No próximo, <strong>"Qualidade antes de tudo"</strong>, a nota <abbr title="Escore de qualidade de cada base: Q = −10 × log₁₀(P), em que P é a chance de erro">Phred</abbr> é só o começo: o <a href="../qualidade-sequenciamento/">MW Explica</a> mostra o que mais pode estragar uma leitura, como adaptadores, duplicatas e viés de <abbr title="Guanina + citosina — a porcentagem de G e C numa sequência">GC</abbr>.</p>
+<hr />
+<h2 id="referencias">Referências<a class="headerlink" href="#referencias" title="Link para esta seção">&para;</a></h2>
+<div class="footnote">
+<hr />
+<ol>
+<li id="fn:1">
+<p>Ewing B, Green P. Base-calling of automated sequencer traces using phred. II. Error probabilities. <em>Genome Research</em>. 1998;8(3):186–194. doi: <a href="https://doi.org/10.1101/gr.8.3.186">10.1101/gr.8.3.186</a>.&#160;<a class="footnote-backref" href="#fnref:1" title="Jump back to footnote 1 in the text">&#8617;</a></p>
+</li>
+<li id="fn:2">
+<p>Cock PJA, Fields CJ, Goto N, Heuer ML, Rice PM. The Sanger <abbr title="Formato de texto com as leituras de sequenciamento e a qualidade de cada base">FASTQ</abbr> file format for sequences with quality scores, and the Solexa/Illumina <abbr title="Formato de texto com as leituras de sequenciamento e a qualidade de cada base">FASTQ</abbr> variants. <em>Nucleic Acids Research</em>. 2010;38(6):1767–1771. doi: <a href="https://doi.org/10.1093/nar/gkp1137">10.1093/nar/gkp1137</a>.&#160;<a class="footnote-backref" href="#fnref:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref2:2" title="Jump back to footnote 2 in the text">&#8617;</a><a class="footnote-backref" href="#fnref3:2" title="Jump back to footnote 2 in the text">&#8617;</a></p>
+</li>
+</ol>
+</div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+
+  
+    <aside class="mw-cta">
+      <div>
+        <h3>Este texto nasceu no Instagram</h3>
+        <p>Resumos visuais, dicas e bastidores da bioinformática em @MWInSilico.</p>
+      </div>
+      <a class="md-button" href="https://www.instagram.com/mwinsilico/" target="_blank" rel="noopener">
+        <span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M224.3 141a115 115 0 1 0-.6 230 115 115 0 1 0 .6-230m-.6 40.4a74.6 74.6 0 1 1 .6 149.2 74.6 74.6 0 1 1-.6-149.2m93.4-45.1a26.8 26.8 0 1 1 53.6 0 26.8 26.8 0 1 1-53.6 0m129.7 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8M399 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1"/></svg></span>
+        Seguir @MWInSilico
+      </a>
+    </aside>
+  
+
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Voltar para o topo
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Rodapé" >
+        
+          
+          <a href="../fastq-real/" class="md-footer__link md-footer__link--prev" aria-label="Anterior: Abrindo um FASTQ real">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Anterior
+              </span>
+              <div class="md-ellipsis">
+                Abrindo um FASTQ real
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../qualidade-sequenciamento/" class="md-footer__link md-footer__link--next" aria-label="Próximo: O que estraga uma leitura?">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Próximo
+              </span>
+              <div class="md-ellipsis">
+                O que estraga uma leitura?
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      © 2026 Márcio Wilson · MwInSilico — conteúdo livre: textos sob <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>, código sob <a href="https://github.com/mwdbrito/bioinformatics-tutorials/blob/main/LICENSE">MIT</a>
+
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://www.instagram.com/mwinsilico/" target="_blank" rel="noopener" title="Instagram @MWInSilico" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M224.3 141a115 115 0 1 0-.6 230 115 115 0 1 0 .6-230m-.6 40.4a74.6 74.6 0 1 1 .6 149.2 74.6 74.6 0 1 1-.6-149.2m93.4-45.1a26.8 26.8 0 1 1 53.6 0 26.8 26.8 0 1 1-53.6 0m129.7 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8M399 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://github.com/mwdbrito" target="_blank" rel="noopener" title="GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="https://www.linkedin.com/in/marcio-wilson/" target="_blank" rel="noopener" title="LinkedIn" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zM102.2 96a38.5 38.5 0 1 1 0 77 38.5 38.5 0 1 1 0-77m282.1 320h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="http://lattes.cnpq.br/8280972369170529" target="_blank" rel="noopener" title="Currículo Lattes" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="m48 195.8 209.2 86.1c9.8 4 20.2 6.1 30.8 6.1s21-2.1 30.8-6.1l242.4-99.8c9-3.7 14.8-12.4 14.8-22.1s-5.8-18.4-14.8-22.1L318.8 38.1c-9.8-4-20.2-6.1-30.8-6.1s-21 2.1-30.8 6.1L14.8 137.9C5.8 141.6 0 150.3 0 160v296c0 13.3 10.7 24 24 24s24-10.7 24-24zm48 71.7V384c0 53 86 96 192 96s192-43 192-96V267.4l-142.9 58.9c-15.6 6.4-32.2 9.7-49.1 9.7s-33.5-3.3-49.1-9.7L96 267.4z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.indexes", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "search.share", "toc.follow", "content.code.copy", "content.code.annotate", "content.tabs.link", "content.tooltips", "content.action.edit"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copiado para \u00e1rea de transfer\u00eancia", "clipboard.copy": "Copiar para \u00e1rea de transfer\u00eancia", "search.result.more.one": "mais 1 nesta p\u00e1gina", "search.result.more.other": "# mais nesta p\u00e1gina", "search.result.none": "Nenhum documento encontrado", "search.result.one": "1 documento encontrado", "search.result.other": "# documentos encontrados", "search.result.placeholder": "Digite para iniciar a busca", "search.result.term.missing": "Ausente", "select.version": "Selecione a vers\u00e3o"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+    
+  </body>
+</html>
